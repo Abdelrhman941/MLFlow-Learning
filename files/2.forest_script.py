@@ -1,3 +1,6 @@
+import dagshub
+dagshub.init(repo_owner='Abdelrhman941', repo_name='test_repo', mlflow=True)
+
 import os, argparse, warnings, mlflow
 import numpy as np
 import pandas as pd
@@ -25,7 +28,7 @@ def load_and_clean_data(path: str):
     df = df[df["Age"] <= 80]
     return df
 
-BASE_DIR  = os.path.dirname(__file__)
+BASE_DIR  = os.path.dirname(os.path.dirname(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "..", "data", "dataset.csv")
 df = load_and_clean_data(DATA_PATH)
 
@@ -82,7 +85,7 @@ X_train_smote, y_train_smote = smote.fit_resample(X_train_final, y_train)
 # ========================= [4] Model Training & Logging =========================
 def train_and_log(X_train, y_train, plot_suffix: str, n_estimators: int, max_depth: int, class_weight=None):
     """Train Random Forest, evaluate, and log everything in MLflow."""
-    mlflow.set_experiment("Churn-Detection")
+    mlflow.set_experiment("Churn-Detection-DagsHub")
     with mlflow.start_run(run_name=f"RF_{plot_suffix}"):
         mlflow.set_tag("clf", "RandomForest")
         

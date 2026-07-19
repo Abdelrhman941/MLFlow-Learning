@@ -1,15 +1,18 @@
+import dagshub
+dagshub.init(repo_owner='Abdelrhman941', repo_name='test_repo', mlflow=True)
+
 import os, argparse, warnings, mlflow
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-import xgboost as xgb
-from imblearn.over_sampling import SMOTE
 from sklearn.model_selection import train_test_split
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.pipeline import Pipeline, FeatureUnion
 from sklearn_features.transformers import DataFrameSelector
+import xgboost as xgb
+from imblearn.over_sampling import SMOTE
 from sklearn.metrics import f1_score, confusion_matrix, accuracy_score, roc_curve, auc
 warnings.filterwarnings("ignore")
 
@@ -25,7 +28,7 @@ def load_and_clean_data(path: str):
     df = df[df["Age"] <= 80]
     return df
 
-BASE_DIR  = os.path.dirname(__file__)
+BASE_DIR  = os.path.dirname(os.path.dirname(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "..", "data", "dataset.csv")
 df = load_and_clean_data(DATA_PATH)
 
@@ -81,7 +84,7 @@ X_train_smote, y_train_smote = smote.fit_resample(X_train_final, y_train)
 # ========================= [4] Model Training & Logging =========================
 def train_and_log(X_train, y_train, plot_suffix, n_estimators, learning_rate, max_depth, scale=None):
     """Train XGBoost, evaluate, and log everything in MLflow."""
-    mlflow.set_experiment("Churn-Detection")
+    mlflow.set_experiment("Churn-Detection-DagsHub")
     with mlflow.start_run(run_name=f"XGB_{plot_suffix}"):
         mlflow.set_tag("clf", "XGBoost")
         

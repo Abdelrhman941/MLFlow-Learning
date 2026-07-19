@@ -1,3 +1,6 @@
+import dagshub
+dagshub.init(repo_owner='Abdelrhman941', repo_name='test_repo', mlflow=True)
+
 import os, argparse, warnings, mlflow
 import numpy as np
 import pandas as pd
@@ -25,7 +28,7 @@ def load_and_clean_data(path: str):
     df = df[df["Age"] <= 80]
     return df
 
-BASE_DIR = os.path.dirname(__file__) 
+BASE_DIR  = os.path.dirname(os.path.dirname(__file__))
 DATA_PATH = os.path.join(BASE_DIR, "..", "data", "dataset.csv")
 df = load_and_clean_data(DATA_PATH)
 
@@ -40,39 +43,31 @@ CAT_COLS   = ["Gender", "Geography"]
 READY_COLS = list(set(X_train.columns) - set(NUM_COLS) - set(CAT_COLS))
 
 # Numerical pipeline
-num_pipeline = Pipeline(
-    steps=[
-        ("select", DataFrameSelector(NUM_COLS)),
-        ("impute", SimpleImputer(strategy="median")),
-        ("scale", StandardScaler()),
-    ]
-)
+num_pipeline = Pipeline([
+    ("select", DataFrameSelector(NUM_COLS)),
+    ("impute", SimpleImputer(strategy="median")),
+    ("scale", StandardScaler()),
+])
 
 # Categorical pipeline
-cat_pipeline = Pipeline(
-    steps=[
-        ("select", DataFrameSelector(CAT_COLS)),
-        ("impute", SimpleImputer(strategy="most_frequent")),
-        ("encode", OneHotEncoder(drop="first", sparse_output=False)),
-    ]
-)
+cat_pipeline = Pipeline([
+    ("select", DataFrameSelector(CAT_COLS)),
+    ("impute", SimpleImputer(strategy="most_frequent")),
+    ("encode", OneHotEncoder(drop="first", sparse_output=False)),
+])
 
 # Ready pipeline (binary/ordinal features already in good format)
-ready_pipeline = Pipeline(
-    steps=[
-        ("select", DataFrameSelector(READY_COLS)),
-        ("impute", SimpleImputer(strategy="most_frequent")),
-    ]
-)
+ready_pipeline = Pipeline([
+    ("select", DataFrameSelector(READY_COLS)),
+    ("impute", SimpleImputer(strategy="most_frequent")),
+])
 
 # Combine all into one
-full_pipeline = FeatureUnion(
-    transformer_list=[
-        ("numerical", num_pipeline),
-        ("categorical", cat_pipeline),
-        ("ready", ready_pipeline),
-    ]
-)
+full_pipeline = FeatureUnion([
+    ("numerical", num_pipeline),
+    ("categorical", cat_pipeline),
+    ("ready", ready_pipeline),
+])
 
 # Apply transformations
 X_train_final = full_pipeline.fit_transform(X_train)
@@ -91,7 +86,7 @@ X_train_smote, y_train_smote = smote.fit_resample(X_train_final, y_train)
 # ========================= [4] Model Training & Logging =========================
 def train_and_log(X_train, y_train, plot_suffix: str, C: float, penalty: str, class_weight=None):
     """Train Logistic Regression, evaluate, and log everything in MLflow."""
-    mlflow.set_experiment("Churn-Detection")
+    mlflow.set_experiment("Churn-Detection-DagsHub")
     with mlflow.start_run(run_name=f"LR_{plot_suffix}"):
         mlflow.set_tag('clf', 'LogisticRegression')
         
